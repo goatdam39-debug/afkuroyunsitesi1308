@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Afkur Oyunları</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #111;
+            color: white;
+        }
+
+        header {
+            background: #1b1b1b;
+            padding: 25px;
+            text-align: center;
+            border-bottom: 2px solid #333;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 38px;
+        }
+
+        header p {
+            color: #aaa;
+        }
+
+        nav {
+            background: #222;
+            padding: 15px;
+            text-align: center;
+        }
+
+        nav button {
+            background: #333;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            margin: 5px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        nav button:hover {
+            background: #555;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 30px;
+        }
+
+        .baslik {
+            font-size: 30px;
+            margin-bottom: 20px;
+        }
+
+        .oyunlar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+        }
+
+        .oyun {
+            background: #1e1e1e;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #333;
+        }
+
+        .oyun .resim {
+            height: 130px;
+            background: #333;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        .oyun h3 {
+            margin: 10px;
+        }
+
+        .oyna {
+            background: #fff;
+            color: #111;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .oyna:hover {
+            background: #ccc;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+<div style="
+    position:fixed;
+    top:15px;
+    right:15px;
+    z-index:999;
+">
+
+    {% if kullanici %}
+
+        <span style="
+            color:white;
+            background:#151522;
+            padding:10px 15px;
+            border-radius:10px;
+        ">
+        <a href="/profil" style="color:white; text-decoration:none;">
+    👤 Hoş geldin, {{ kullanici }}!
+</a>
+        </span>
+
+        <a href="/cikis">
+            <button>🚪 Çıkış Yap</button>
+        </a>
+
+    {% else %}
+
+        <a href="/giris">
+            <button>🔐 Giriş Yap</button>
+        </a>
+
+        <a href="/kayit">
+            <button>📝 Kayıt Ol</button>
+        </a>
+
+    {% endif %}
+
+</div>
+<header>
+    <h1>🎮 AFKUR OYUNLARI</h1>
+    <p>Kendi oyun dünyam</p>
+</header>
+
+<nav>
+    <button onclick="location.reload()">Ana Sayfa</button>
+    <button>Oyunlar</button>
+    <button>Yeni Oyunlar</button>
+</nav>
+
+<div class="container">
+
+    <h2 class="baslik">🔥 Oyunlar</h2>
+
+    <div class="oyunlar">
+
+        <div class="oyun">
+            <div class="resim">🚗</div>
+            <h3>Araba Oyunu</h3>
+            <p>Hızını göster!</p>
+            <button class="oyna" onclick="window.location.href='/araba'">
+    OYNA
+</button>
+        </div>
+
+        <div class="oyun">
+            <div class="resim">🔫</div>
+            <h3>FPS Arena</h3>
+            <p>Arena'ya gir!</p>
+            <button class="oyna">OYNA</button>
+        </div>
+
+        <div class="oyun">
+            <div class="resim">🎯</div>
+            <h3>Hedef Oyunu</h3>
+            <p>Hedefleri vur!</p>
+            <button class="oyna">OYNA</button>
+        </div>
+
+    </div>
+
+</div>
+
+<footer>
+    © 2026 Afkur Oyunları
+</footer>
+
+</body>
+</html>

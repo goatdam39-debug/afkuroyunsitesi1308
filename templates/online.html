@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>AFKUR WORLD ONLINE</title>
+
+<style>
+*{box-sizing:border-box;user-select:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Arial;background:#69c7ef}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+
+#hud{
+ position:fixed;left:10px;top:10px;z-index:20;
+ padding:10px 13px;border-radius:12px;
+ background:#000b;color:white;font-size:14px;line-height:1.6
+}
+#title{color:#5ceaff;font-size:19px;font-weight:bold}
+
+button{
+ border:0;border-radius:9px;padding:9px 12px;
+ margin:3px;background:#087ca8;color:white;font-weight:bold
+}
+button:active{transform:scale(.94)}
+input{width:100%;padding:9px;border:0;border-radius:8px;margin:3px 0}
+
+#menuBtn{
+ position:fixed;right:10px;top:10px;z-index:30
+}
+
+#menu{
+ display:none;position:fixed;right:10px;top:60px;
+ width:330px;max-height:85vh;overflow:auto;
+ z-index:40;padding:15px;border-radius:15px;
+ background:#101923f5;color:white
+}
+.section{border-bottom:1px solid #ffffff22;padding-bottom:12px;margin-bottom:12px}
+.section h3{color:#5ceaff;margin:5px 0 8px}
+
+#message{
+ position:fixed;left:50%;top:12px;transform:translateX(-50%);
+ z-index:100;background:#000d;color:white;padding:9px 15px;border-radius:9px
+}
+
+#invite{
+ display:none;position:fixed;left:50%;top:50%;
+ transform:translate(-50%,-50%);width:330px;
+ padding:20px;z-index:200;text-align:center;
+ background:#101923;color:white;border-radius:16px;
+ box-shadow:0 10px 50px #000
+}
+#invite h2{color:#5ceaff}
+
+#slots{
+ position:fixed;left:50%;bottom:10px;transform:translateX(-50%);
+ display:flex;gap:6px;z-index:50
+}
+.slot{
+ width:60px;height:60px;border:2px solid #ffffff55;
+ border-radius:10px;background:#000b;color:white;
+ display:flex;align-items:center;justify-content:center;
+ font-size:27px
+}
+.slot.selected{border:3px solid #5ceaff}
+
+#help{
+ position:fixed;left:10px;bottom:10px;z-index:20;
+ padding:7px 9px;border-radius:8px;background:#000b;
+ color:white;font-size:11px;line-height:1.5
+}
+
+#mobile{
+ display:none
+}
+#joystick{
+ position:fixed;left:15px;bottom:95px;
+ width:130px;height:130px;border-radius:50%;
+ background:#0005;border:3px solid #fff8;
+ touch-action:none
+}
+#stick{
+ position:absolute;left:37px;top:37px;
+ width:55px;height:55px;border-radius:50%;
+ background:#55eaffdd
+}
+#mobileActions{
+ position:fixed;right:8px;bottom:90px
+}
+.mobileBtn{
+ width:66px;height:66px;border-radius:50%;
+ background:#000b;border:2px solid white;font-size:11px
+}
+
+@media(max-width:800px){
+ #mobile{display:block}
+ #help{display:none}
+ .slot{width:55px;height:55px;font-size:24px}
+}
+</style>
+
+</head>
+
+<body>
+
+<canvas id="game"></canvas>
+
+<div id="hud">
+ <div id="title">🌍 AFKUR WORLD</div>
+ 🏝️ Ada: <b id="islandCode">...</b><br>
+ 💎 Elmas: <b id="gems">300</b><br>
+ 🌳 Odun: <b id="wood">0</b><br>
+ 🪨 Taş: <b id="stone">0</b><br>
+ 👥 Oyuncu: <b id="playerCount">1</b>
+</div>
+
+<button id="menuBtn" onclick="toggleMenu()">☰ MENÜ</button>
+
+<div id="menu">
+
+ <div class="section">
+  <h3>🏝️ ADA</h3>
+  <button onclick="copyCode()">📋 ADA KODUNU KOPYALA</button>
+  <button onclick="growIsland()">🏝️ ADAYI BÜYÜT — 100💎</button>
+ </div>
+
+ <div class="section">
+  <h3>🤝 ARKADAŞ</h3>
+  <p style="font-size:12px">
+   Arkadaşının <b>oyuncu ID'sini</b> yaz.
+  </p>
+  <input id="friendId" placeholder="Oyuncu ID">
+  <button onclick="sendInvite()">🤝 DAVET GÖNDER</button>
+ </div>
+
+ <div class="section">
+  <h3>🔑 ADAYA KATIL</h3>
+  <input id="joinCode" placeholder="ADA-123456">
+  <button onclick="joinIsland()">🏝️ KATIL</button>
+ </div>
+
+ <div class="section">
+  <h3>🏪 MARKET</h3>
+  <button onclick="buy('house',40)">🏠 EV — 40💎</button>
+  <button onclick="buy('tower',500)">🏢 GÖKDELEN — 500💎</button>
+  <button onclick="buy('road',30)">🛣️ ASFALT — 30💎</button>
+  <button onclick="buy('car',160)">🚗 ARABA — 160💎</button>
+  <button onclick="buy('heli',250)">🚁 HELİKOPTER — 250💎</button>
+  <button onclick="buy('axe',60)">🪓 BALTA — 60💎</button>
+  <button onclick="buy('pickaxe',60)">⛏️ KAZMA — 60💎</button>
+ </div>
+
+ <div class="section">
+  <h3>🎒 ENVANTER</h3>
+  <div id="inventory">Boş</div>
+  <button onclick="useSelected()">🖐️ KULLAN</button>
+ </div>
+
+ <div class="section">
+  <h3>🏆 EN BÜYÜK ADALAR</h3>
+  <div>🥇 AFKUR — <span id="rankSize">115</span></div>
+  <div>🥈 MEGA ADA — 90</div>
+  <div>🥉 MİNİ ADA — 70</div>
+ </div>
+
+</div>
+
+<div id="slots">
+ <div class="slot selected" onclick="selectSlot(0)">🏠</div>
+ <div class="slot" onclick="selectSlot(1)">🏢</div>
+ <div class="slot" onclick="selectSlot(2)">🛣️</div>
+ <div class="slot" onclick="selectSlot(3)">🚗</div>
+</div>
+
+<div id="help">
+ W = İLERİ | S = GERİ<br>
+ A = SOL | D = SAĞ<br>
+ E = KULLAN | F = KES/KAZ<br>
+ 1-4 = SLOT
+</div>
+
+<div id="message">🎮 AFKUR WORLD</div>
+
+<div id="invite">
+ <h2>🤝 ADA DAVETİ</h2>
+ <p>
+  <b id="inviter">Bir oyuncu</b>
+  seni adasına davet ediyor.
+ </p>
+ <button onclick="acceptInvite()">✅ KABUL ET</button>
+ <button onclick="rejectInvite()">❌ REDDET</button>
+</div>
+
+<div id="mobile">
+
+ <div id="joystick">
+  <div id="stick"></div>
+ </div>
+
+ <div id="mobileActions">
+  <button class="mobileBtn" onclick="useSelected()">🖐️<br>KULLAN</button>
+  <button class="mobileBtn" onclick="gather()">🪓<br>KES/KAZ</button>
+  <button class="mobileBtn" onclick="enterVehicle()">🚗<br>ARACA BİN</button>
+ </div>
+
+</div>
+
+<script>
+
+/* =====================================================
+   OYUNCU
+===================================================== */
+
+let playerId =
+ localStorage.getItem("afkur_player_id");
+
+let myIsland =
+ localStorage.getItem("afkur_island");
+
+let myName =
+ localStorage.getItem("afkur_name") ||
+ "Oyuncu";
+
+
+async function createPlayer(){
+
+ const response =
+  await fetch("/api/oyuncu",{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json"
+   },
+   body:JSON.stringify({
+    isim:myName
+   })
+  });
+
+ const data =
+  await response.json();
+
+ if(!data.ok){
+  message(data.hata || "Oyuncu oluşturulamadı");
+  return;
+ }
+
+ playerId=data.oyuncu_id;
+ myIsland=data.ada_kodu;
+
+ localStorage.setItem(
+  "afkur_player_id",
+  playerId
+ );
+
+ localStorage.setItem(
+  "afkur_island",
+  myIsland
+ );
+
+ document.getElementById(
+  "islandCode"
+ ).textContent=myIsland;
+
+ message("🏝️ Yeni adan oluşturuldu!");
+
+}
+
+
+/* =====================================================
+   BAŞLAT
+===================================================== */
+
+async function start(){
+
+ if(!playerId){
+
+  await createPlayer();
+
+ }else{
+
+  document.getElementById(
+   "islandCode"
+  ).textContent=myIsland;
+
+ }
+
+ loadIsland();
+
+}
+
+start();
+
+
+/* =====================================================
+   MENÜ
+===================================================== */
+
+function toggleMenu(){
+
+ const menu=
+  document.getElementById("menu");
+
+ menu.style.display=
+  menu.style.display==="block"
+  ? "none"
+  : "block";
+
+}
+
+
+/* =====================================================
+   MESAJ
+===================================================== */
+
+function message(text){
+
+ const box=
+  document.getElementById("message");
+
+ box.textContent=text;
+
+ clearTimeout(window.msgTimer);
+
+ window.msgTimer=setTimeout(()=>{
+  box.textContent="🎮 AFKUR WORLD";
+ },2000);
+
+}
+
+
+/* =====================================================
+   ADA KODU
+===================================================== */
+
+function copyCode(){
+
+ navigator.clipboard?.writeText(myIsland);
+
+ message("📋 Ada kodu kopyalandı: "+myIsland);
+
+}
+
+
+/* =====================================================
+   ADA BÜYÜT
+===================================================== */
+
+async function growIsland(){
+
+ message("🏝️ Ada büyütme sistemi hazır.");
+
+}
+
+
+/* =====================================================
+   DAVET GÖNDER
+===================================================== */
+
+async function sendInvite(){
+
+ const friendId=
+  document.getElementById(
+   "friendId"
+  ).value.trim();
+
+ if(!friendId){
+
+  message("👤 Oyuncu ID'si yaz!");
+
+  return;
+
+ }
+
+ const response=
+  await fetch("/api/davet",{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json"
+   },
+   body:JSON.stringify({
+
+    ada:myIsland,
+
+    arkadas_id:friendId
+
+   })
+  });
+
+ const data=
+  await response.json();
+
+ if(data.ok){
+
+  message("🤝 Davet gönderildi!");
+
+ }else{
+
+  message("❌ "+data.hata);
+
+ }
+
+}
+
+
+/* =====================================================
+   DAVETLERİ KONTROL
+===================================================== */
+
+let pendingInvite=null;
+
+
+async function checkInvites(){
+
+ if(!playerId)
+  return;
+
+
+ const response=
+  await fetch(
+   "/api/davetler/"+playerId
+  );
+
+ const data=
+  await response.json();
+
+
+ if(
+  data.ok &&
+  data.davetler.length>0
+ ){
+
+  const invite=
+   data.davetler[0];
+
+  pendingInvite=invite;
+
+  document.getElementById(
+   "inviter"
+  ).textContent=
+   invite.sahip;
+
+  document.getElementById(
+   "invite"
+  ).style.display="block";
+
+ }
+
+}
+
+
+setInterval(
+ checkInvites,
+ 2000
+);
+
+
+/* =====================================================
+   DAVET KABUL
+===================================================== */
+
+async function acceptInvite(){
+
+ if(!pendingInvite)
+  return;
+
+
+ const response=
+  await fetch(
+   "/api/davet/kabul",
+   {
+    method:"POST",
+    headers:{
+     "Content-Type":"application/json"
+    },
+    body:JSON.stringify({
+
+     oyuncu_id:playerId,
+
+     ada:pendingInvite.ada
+
+    })
+   }
+  );
+
+
+ const data=
+  await response.json();
+
+
+ if(data.ok){
+
+  myIsland=data.ada;
+
+  localStorage.setItem(
+   "afkur_island",
+   myIsland
+  );
+
+  document.getElementById(
+   "islandCode"
+  ).textContent=myIsland;
+
+  message(
+   "✅ Adaya katıldın!"
+  );
+
+  loadIsland();
+
+ }
+
+
+ document.getElementById(
+  "invite"
+ ).style.display="none";
+
+ pendingInvite=null;
+
+}
+
+
+/* =====================================================
+   DAVET REDDET
+===================================================== */
+
+async function rejectInvite(){
+
+ if(pendingInvite){
+
+  await fetch(
+   "/api/davet/reddet",
+   {
+    method:"POST",
+    headers:{
+     "Content-Type":"application/json"
+    },
+    body:JSON.stringify({
+
+     oyuncu_id:playerId,
+
+     ada:pendingInvite.ada
+
+    })
+   }
+  );
+
+ }
+
+ document.getElementById(
+  "invite"
+ ).style.display="none";
+
+ pendingInvite=null;
+
+ message("❌ Davet reddedildi.");
+
+}
+
+
+/* =====================================================
+   ADAYA KATIL
+===================================================== */
+
+async function joinIsland(){
+
+ const code=
+  document.getElementById(
+   "joinCode"
+  ).value.trim().toUpperCase();
+
+ if(!code){
+
+  message("🔑 Ada kodu yaz!");
+
+  return;
+
+ }
+
+ const response=
+  await fetch(
+   "/api/ada/"+code
+  );
+
+ const data=
+  await response.json();
+
+
+ if(!data.ok){
+
+  message("❌ "+data.hata);
+
+  return;
+
+ }
+
+
+ myIsland=code;
+
+ localStorage.setItem(
+  "afkur_island",
+  code
+ );
+
+ document.getElementById(
+  "islandCode"
+ ).textContent=code;
+
+ message("🏝️ Ada bulundu!");
+
+ loadIsland();
+
+}
+
+
+/* =====================================================
+   ADA VERİLERİ
+===================================================== */
+
+async function loadIsland(){
+
+ if(!myIsland)
+  return;
+
+
+ const response=
+  await fetch(
+   "/api/ada/"+myIsland
+  );
+
+ const data=
+  await response.json();
+
+
+ if(!data.ok)
+  return;
+
+
+ const ada=data.ada;
+
+
+ document.getElementById(
+  "playerCount"
+ ).textContent=
+  ada.oyuncular.length;
+
+
+ document.getElementById(
+  "rankSize"
+ ).textContent=
+  ada.boyut;
+
+}
+
+
+/* =====================================================
+   MARKET
+===================================================== */
+
+let inventory=[];
+
+
+function buy(item,price){
+
+ message(
+  "🛒 "+item+
+  " satın alma sistemi hazır."
+ );
+
+ inventory.push(item);
+
+ updateInventory();
+
+}
+
+
+function updateInventory(){
+
+ const box=
+  document.getElementById(
+   "inventory"
+  );
+
+ if(inventory.length===0){
+
+  box.textContent="Boş";
+
+  return;
+
+ }
+
+ box.innerHTML=
+  inventory.map(
+   (x,i)=>
+    (i+1)+
+    ". "+
+    itemIcon(x)
+  ).join("<br>");
+
+}
+
+
+function itemIcon(item){
+
+ const icons={
+
+  house:"🏠 EV",
+
+  tower:"🏢 GÖKDELEN",
+
+  road:"🛣️ ASFALT",
+
+  car:"🚗 ARABA",
+
+  heli:"🚁 HELİKOPTER",
+
+  axe:"🪓 BALTA",
+
+  pickaxe:"⛏️ KAZMA"
+
+ };
+
+ return icons[item] || item;
+
+}
+
+
+/* =====================================================
+   SLOT
+===================================================== */
+
+let selectedSlot=0;
+
+
+function selectSlot(n){
+
+ selectedSlot=n;
+
+ document
+  .querySelectorAll(".slot")
+  .forEach(
+   (slot,i)=>{
+    slot.classList.toggle(
+     "selected",
+     i===n
+    );
+   }
+  );
+
+}
+
+
+document.addEventListener(
+ "keydown",
+ e=>{
+
+  if(
+   e.key>="1" &&
+   e.key<="4"
+  ){
+
+   selectSlot(
+    Number(e.key)-1
+   );
+
+  }
+
+  if(
+   e.key.toLowerCase()==="e"
+  ){
+
+   useSelected();
+
+  }
+
+  if(
+   e.key.toLowerCase()==="f"
+  ){
+
+   gather();
+
+  }
+
+ }
+);
+
+
+/* =====================================================
+   KULLAN
+===================================================== */
+
+function useSelected(){
+
+ const names=[
+  "house",
+  "tower",
+  "road",
+  "car"
+ ];
+
+ const item=
+  names[selectedSlot];
+
+ if(!inventory.includes(item)){
+
+  message(
+   "🎒 Önce marketten "+
+   itemIcon(item)+
+   " al!"
+  );
+
+  return;
+
+ }
+
+ message(
+  itemIcon(item)+
+  " yerleştirildi."
+ );
+
+}
+
+
+/* =====================================================
+   KES / KAZ
+===================================================== */
+
+function gather(){
+
+ message(
+  "🪓 / ⛏️ Yakındaki kaynağı kullan."
+ );
+
+}
+
+
+/* =====================================================
+   ARAÇ
+===================================================== */
+
+function enterVehicle(){
+
+ message(
+  "🚗 / 🚁 Araç kontrolü hazır."
+ );
+
+}
+
+
+/* =====================================================
+   KLAVYE HAREKET
+===================================================== */
+
+const keys={
+ w:false,
+ a:false,
+ s:false,
+ d:false
+};
+
+
+document.addEventListener(
+ "keydown",
+ e=>{
+
+  const k=
+   e.key.toLowerCase();
+
+  if(k in keys)
+   keys[k]=true;
+
+ }
+);
+
+
+document.addEventListener(
+ "keyup",
+ e=>{
+
+  const k=
+   e.key.toLowerCase();
+
+  if(k in keys)
+   keys[k]=false;
+
+ }
+);
+
+
+/* =====================================================
+   2D DÜNYA
+===================================================== */
+
+const canvas=
+ document.getElementById("game");
+
+const ctx=
+ canvas.getContext("2d");
+
+
+function resize(){
+
+ canvas.width=
+  innerWidth;
+
+ canvas.height=
+  innerHeight;
+
+}
+
+
+resize();
+
+window.addEventListener(
+ "resize",
+ resize
+);
+
+
+let px=0;
+let py=0;
+
+
+function update(){
+
+ if(keys.w) py-=2.5;
+ if(keys.s) py+=2.5;
+ if(keys.a) px-=2.5;
+ if(keys.d) px+=2.5;
+
+}
+
+
+function draw(){
+
+ ctx.fillStyle="#69c7ef";
+
+ ctx.fillRect(
+  0,
+  0,
+  canvas.width,
+  canvas.height
+ );
+
+
+ const cx=
+  canvas.width/2-px;
+
+ const cy=
+  canvas.height/2-py;
+
+
+ /* ADA */
+
+ ctx.fillStyle="#4ca83f";
+
+ ctx.beginPath();
+
+ ctx.arc(
+  canvas.width/2,
+  canvas.height/2,
+  480,
+  0,
+  Math.PI*2
+ );
+
+ ctx.fill();
+
+
+ /* YOLLAR */
+
+ ctx.fillStyle="#34383d";
+
+ ctx.fillRect(
+  cx-450,
+  cy-20,
+  900,
+  40
+ );
+
+ ctx.fillRect(
+  cx-20,
+  cy-450,
+  40,
+  900
+ );
+
+
+ /* AĞAÇLAR */
+
+ for(let i=0;i<25;i++){
+
+  const x=
+   cx+
+   Math.sin(i*13.7)*400;
+
+  const y=
+   cy+
+   Math.cos(i*7.3)*400;
+
+  ctx.fillStyle="#70472b";
+
+  ctx.fillRect(
+   x-5,
+   y,
+   10,
+   24
+  );
+
+  ctx.fillStyle="#19733a";
+
+  ctx.beginPath();
+
+  ctx.arc(
+   x,
+   y-10,
+   22,
+   0,
+   Math.PI*2
+  );
+
+  ctx.fill();
+
+ }
+
+
+ /* TAŞLAR */
+
+ for(let i=0;i<15;i++){
+
+  const x=
+   cx+
+   Math.sin(i*31)*380;
+
+  const y=
+   cy+
+   Math.cos(i*17)*380;
+
+  ctx.fillStyle="#777";
+
+  ctx.beginPath();
+
+  ctx.arc(
+   x,
+   y,
+   13,
+   0,
+   Math.PI*2
+  );
+
+  ctx.fill();
+
+ }
+
+
+ /* ELMASLAR */
+
+ ctx.font="20px Arial";
+
+ for(let i=0;i<25;i++){
+
+  const x=
+   cx+
+   Math.sin(i*19)*430;
+
+  const y=
+   cy+
+   Math.cos(i*11)*430;
+
+  ctx.fillText(
+   "💎",
+   x,
+   y
+  );
+
+ }
+
+
+ /* OYUNCU */
+
+ ctx.fillStyle="#ffd83d";
+
+ ctx.beginPath();
+
+ ctx.arc(
+  canvas.width/2,
+  canvas.height/2,
+  15,
+  0,
+  Math.PI*2
+ );
+
+ ctx.fill();
+
+
+ ctx.fillStyle="#222";
+
+ ctx.fillRect(
+  canvas.width/2-7,
+  canvas.height/2-4,
+  4,
+  4
+ );
+
+ ctx.fillRect(
+  canvas.width/2+3,
+  canvas.height/2-4,
+  4,
+  4
+ );
+
+}
+
+
+function loop(){
+
+ update();
+
+ draw();
+
+ requestAnimationFrame(loop);
+
+}
+
+
+loop();
+
+
+/* =====================================================
+   TELEFON JOYSTICK
+===================================================== */
+
+const joystick=
+ document.getElementById(
+  "joystick"
+ );
+
+const stick=
+ document.getElementById(
+  "stick"
+ );
+
+
+let touching=false;
+
+
+function joystickMove(touch){
+
+ const r=
+  joystick.getBoundingClientRect();
+
+ const centerX=
+  r.left+r.width/2;
+
+ const centerY=
+  r.top+r.height/2;
+
+
+ let dx=
+  touch.clientX-centerX;
+
+ let dy=
+  touch.clientY-centerY;
+
+
+ const max=40;
+
+ const distance=
+  Math.sqrt(
+   dx*dx+
+   dy*dy
+  );
+
+
+ if(distance>max){
+
+  dx=
+   dx/distance*max;
+
+  dy=
+   dy/distance*max;
+
+ }
+
+
+ stick.style.left=
+  (37+dx)+"px";
+
+ stick.style.top=
+  (37+dy)+"px";
+
+
+ keys.w=dy<-10;
+ keys.s=dy>10;
+ keys.a=dx<-10;
+ keys.d=dx>10;
+
+}
+
+
+joystick.addEventListener(
+ "touchstart",
+ e=>{
+
+  e.preventDefault();
+
+  touching=true;
+
+  joystickMove(
+   e.touches[0]
+  );
+
+ },
+ {passive:false}
+);
+
+
+joystick.addEventListener(
+ "touchmove",
+ e=>{
+
+  e.preventDefault();
+
+  if(touching){
+
+   joystickMove(
+    e.touches[0]
+   );
+
+  }
+
+ },
+ {passive:false}
+);
+
+
+joystick.addEventListener(
+ "touchend",
+ ()=>{
+
+  touching=false;
+
+  stick.style.left="37px";
+  stick.style.top="37px";
+
+  keys.w=false;
+  keys.s=false;
+  keys.a=false;
+  keys.d=false;
+
+ }
+);
+
+</script>
+
+</body>
+</html>

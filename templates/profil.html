@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AFKUR - Profil</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: #08080f;
+            color: white;
+            font-family: Arial, sans-serif;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .profil {
+            width: min(500px, 90%);
+            padding: 35px;
+            background: #151522;
+            border-radius: 25px;
+            text-align: center;
+            box-shadow: 0 0 35px #6c63ff55;
+        }
+
+        .avatar {
+            width: 90px;
+            height: 90px;
+            margin: auto;
+            border-radius: 50%;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            background: #6c63ff;
+            font-size: 45px;
+        }
+
+        h1 {
+            color: #8c84ff;
+        }
+
+        .bilgi {
+            margin: 15px 0;
+            padding: 15px;
+            background: #222233;
+            border-radius: 12px;
+            font-size: 18px;
+        }
+
+        button {
+            border: 0;
+            border-radius: 10px;
+            padding: 13px 20px;
+            margin: 6px;
+
+            background: #6c63ff;
+            color: white;
+
+            font-size: 16px;
+            font-weight: bold;
+
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #827bff;
+        }
+
+        a {
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="profil">
+
+    <div class="avatar">
+        👤
+    </div>
+
+    <h1>AFKUR PROFİL</h1>
+
+    <div class="bilgi">
+        👤 Kullanıcı:
+        <b>{{ kullanici }}</b>
+    </div>
+
+    <div class="bilgi">
+        🏆 En yüksek skor:
+        <b>{{ skor }}</b>
+    </div>
+
+    <div class="bilgi">
+        💰 Para:
+        <b>{{ para }}</b>
+    </div>
+
+    <br>
+
+    <a href="/">
+        <button>🏠 Ana Sayfa</button>
+    </a>
+
+    <a href="/cikis">
+        <button>🚪 Çıkış Yap</button>
+    </a>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AFKUR - Giriş</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #08080f;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .kutu {
+            width: min(400px, 90%);
+            padding: 35px;
+            border-radius: 20px;
+            background: #151522;
+            box-shadow: 0 0 30px #6c63ff55;
+            text-align: center;
+        }
+
+        h1 {
+            color: #8c84ff;
+        }
+
+        p {
+            color: #aaa;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin: 8px 0;
+            border: 0;
+            border-radius: 10px;
+            background: #252535;
+            color: white;
+            font-size: 16px;
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 12px;
+            border: 0;
+            border-radius: 10px;
+            background: #6c63ff;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #827bff;
+        }
+
+        a {
+            color: #8c84ff;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="kutu">
+
+    <h1>🎮 AFKUR</h1>
+
+    <h2>Giriş Yap</h2>
+
+    <p>AFKUR hesabına giriş yap</p>
+
+    <form method="POST">
+
+        <input
+            type="text"
+            name="kullanici"
+            placeholder="Kullanıcı adı"
+            required
+        >
+
+        <input
+            type="password"
+            name="sifre"
+            placeholder="Şifre"
+            required
+        >
+
+        <button type="submit">
+            🔐 GİRİŞ YAP
+        </button>
+
+    </form>
+
+    <p>
+        Hesabın yok mu?
+        <a href="/kayit">Kayıt Ol</a>
+    </p>
+
+    <p>
+        <a href="/">← Ana Sayfa</a>
+    </p>
+
+</div>
+
+</body>
+</html>
